@@ -13,10 +13,10 @@ internal class Program {
         var buch3 = new Buch("TitelC", "AutorC");
         var buch4 = new Buch("NeuerTitel", "AutorA");
 
-        bibo.BuchHinzufuegen(buch1);
-        bibo.BuchHinzufuegen(buch2);
-        bibo.BuchHinzufuegen(buch3);
-        bibo.BuchHinzufuegen(buch4);
+        bibo.MediumHinzufuegen(buch1);
+        bibo.MediumHinzufuegen(buch2);
+        bibo.MediumHinzufuegen(buch3);
+        bibo.MediumHinzufuegen(buch4);
 
         var mitglied1 = bibo.MitgliedHinzufuegen("philip", "schacht");
         var mitglied2 = bibo.MitgliedHinzufuegen("Levi", "Finn");
