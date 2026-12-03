@@ -11,10 +11,19 @@ public abstract class Medium {
 
 
     protected Medium(string titel) {
+        if(string.IsNullOrWhiteSpace(titel)) {
+            throw new ArgumentException("Titel darf nicht leer sein");
+        }
         this.Titel = titel;
     }
 
     public bool Ausleihen(Mitglied mitglied, DateTime ausleihDatum) {
+        if(mitglied is null) {
+            throw new ArgumentNullException(nameof(mitglied));
+        }
+        if(ausleihDatum == default) {
+            throw new ArgumentException("Ausleihdatum muss angegeben werden.");
+        }
         if(IstAusgeliehen is true) {
             return false;
         } else {
@@ -33,13 +42,19 @@ public abstract class Medium {
         }
     }
     public bool IstUeberfaellig(DateTime dayToCheck) {
+
         var duedays = CalcOverDueDays(dayToCheck);
         return (duedays > 0);
     }
     public int CalcOverDueDays(DateTime rueckgabeDatum) {
+
         if(this.AusleihDatum is null) {
             return 0;
+        }
+        if(rueckgabeDatum < this.AusleihDatum.Value) {
+            throw new ArgumentException("Rückgabedatum darf nicht vor dem Ausleihdatum liegen.");
         } else {
+
             TimeSpan calcTotalDays = rueckgabeDatum - this.AusleihDatum.Value;
             var totalDays = calcTotalDays.Days; // gibt nur ganze Tage zurück. Passt besser erstmal.
             var dueDays = totalDays - MaximalAusleihTage;

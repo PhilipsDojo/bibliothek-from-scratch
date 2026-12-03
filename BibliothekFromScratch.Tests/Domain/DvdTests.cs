@@ -42,4 +42,12 @@ public class DvdTests {
 
         Assert.Equal(6m, gebuehr);
     }
+
+    [Fact]
+    public void Konstruktor_UngueltigesGenre_WirftArgumentException() {
+
+        Action action = () => new Dvd("TitelA", (Genre) 99);
+         Assert.Throws<ArgumentException>(action);
+    }
+
 }
