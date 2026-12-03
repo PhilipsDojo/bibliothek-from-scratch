@@ -1,5 +1,4 @@
 ﻿using BibliothekFromScratch.Domain;
-using System.ComponentModel.DataAnnotations;
 
 namespace BibliothekFromScratch.Tests.Domain;
 
