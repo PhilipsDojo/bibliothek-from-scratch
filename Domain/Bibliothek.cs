@@ -1,19 +1,21 @@
-﻿using System.Security.Cryptography.X509Certificates;
+﻿
 
 namespace BibliothekFromScratch.Domain;
 
 public class Bibliothek {
-    private List<Buch> _buecherliste = new List<Buch>();
+    private List<Medium> _medienliste = new List<Medium>();
     private List<Mitglied> _mitgliederliste = new List<Mitglied>();
     private int _naechsteMitgliedsNummer = 101;
-    public int MaxBuecherProMitglied { get; } = 3;
+    public int MaxMedienProMitglied { get; } = 3;
     public IReadOnlyList<Mitglied> Mitglieder { get { return _mitgliederliste; } }
-    public IReadOnlyList<Buch> Buecher { get { return _buecherliste; } }
+    public IReadOnlyList<Medium> Medien { get { return _medienliste; } }
 
 
 
-    public void BuchHinzufuegen(Buch buch) {
-        _buecherliste.Add(buch);
+    public void MediumHinzufuegen(params Medium[] medien) {
+        foreach(var medium in medien) { 
+        _medienliste.Add(medium);
+        }
     }
 
     public Mitglied MitgliedHinzufuegen(string vorname, string nachname) {
@@ -26,8 +28,8 @@ public class Bibliothek {
 
     public int AnzahlVerfuegbar() {
         int zaehler = 0;
-        for(int i = 0; i < _buecherliste.Count; i++) {
-            if(!_buecherliste[i].IstAusgeliehen) {
+        for(int i = 0; i < _medienliste.Count; i++) {
+            if(!_medienliste[i].IstAusgeliehen) {
                 zaehler++;
             }
         }
@@ -38,8 +40,8 @@ public class Bibliothek {
 
         List<Buch> treffer = new List<Buch>();
 
-        foreach(var buch in _buecherliste) {
-            if(buch.Autor == autor) {
+        foreach(var medium in _medienliste) {
+            if(medium is Buch buch && buch.Autor == autor) {
                 treffer.Add(buch);
             }
         }
@@ -54,50 +56,50 @@ public class Bibliothek {
         }
         return null;
     }
-    public Buch? SucheNachTitel(string titel) {
+    public Medium? SucheNachTitel(string titel) {
 
-        foreach(var buch in _buecherliste) {
-            if(buch.Titel == titel) {
-                return buch;
+        foreach(var medium in _medienliste) {
+            if(medium.Titel == titel) {
+                return medium;
             }
         }
         return null;
     }
 
-    public IReadOnlyList<Buch> SucheNachAusgeliehen() {
-        List<Buch> trefferList = new List<Buch>();
-        foreach(var buch in _buecherliste) {
-            if(buch.IstAusgeliehen == true) {
-                trefferList.Add(buch);
+    public IReadOnlyList<Medium> SucheNachAusgeliehen() {
+        List<Medium> trefferList = new List<Medium>();
+        foreach(var medium in _medienliste) {
+            if(medium.IstAusgeliehen == true) {
+                trefferList.Add(medium);
             }
         }
         return trefferList;
     }
 
-    public IReadOnlyList<Buch> BuecherVon(Mitglied mitglied) {
-        List<Buch> hatAusgeliehen = new List<Buch>();
-        foreach(var buch in _buecherliste) {
-            if(buch.Ausleiher == mitglied) {
-                hatAusgeliehen.Add(buch);
+    public IReadOnlyList<Medium> MedienVon(Mitglied mitglied) {
+        List<Medium> hatAusgeliehen = new List<Medium>();
+        foreach(var medium in _medienliste) {
+            if(medium.Ausleiher == mitglied) {
+                hatAusgeliehen.Add(medium);
             }
         }
         return hatAusgeliehen;
     }
 
-    public bool Ausleihen(Mitglied mitglied, Buch buch, DateTime ausleihDatum) {
-        if(BuecherVon(mitglied).Count < MaxBuecherProMitglied) {
-            var result = buch.Ausleihen(mitglied, ausleihDatum);
+    public bool Ausleihen(Mitglied mitglied, Medium medium, DateTime ausleihDatum) {
+        if(MedienVon(mitglied).Count < MaxMedienProMitglied) {
+            var result = medium.Ausleihen(mitglied, ausleihDatum);
             return result;
         } else {
             return false;
         }
     }
 
-    public IReadOnlyList<Buch> AlleUeberfaelligen(DateTime dateToCheck) {
-        var alleUeberfaelligen = new List<Buch>();
-       foreach(var buch in _buecherliste) {
-           if(buch.IstUeberfaellig(dateToCheck)) {
-                alleUeberfaelligen.Add(buch);
+    public IReadOnlyList<Medium> AlleUeberfaelligen(DateTime dateToCheck) {
+        var alleUeberfaelligen = new List<Medium>();
+       foreach(var medium in _medienliste) {
+           if(medium.IstUeberfaellig(dateToCheck)) {
+                alleUeberfaelligen.Add(medium);
             }
         }
        return alleUeberfaelligen;

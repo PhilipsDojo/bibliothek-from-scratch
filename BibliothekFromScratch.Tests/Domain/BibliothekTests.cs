@@ -10,13 +10,22 @@ public class BibliothekTests {
     }
 
     [Fact]
-    public void BuchHinzufuegen_Buch_IstInBuecherEnthalten() {
+    public void BuchHinzufuegen_Buch_IstInMedienEnthalten() {
         var buch = new Buch("TestTitel", "TestAutor");
 
-        _bibo.BuchHinzufuegen(buch);
+        _bibo.MediumHinzufuegen(buch);
 
-        Assert.Contains(buch, _bibo.Buecher);
+        Assert.Contains(buch, _bibo.Medien);
     }
+    [Fact]
+    public void DvdHinzufuegen_Dvd_IstInMedienEnthalten() {
+        var dvd = new Dvd("TestTitel", Genre.Spielfilm);
+
+        _bibo.MediumHinzufuegen(dvd);
+
+        Assert.Contains(dvd, _bibo.Medien);
+    }
+
     [Fact]
     public void MitgliedHinzufuegen_Mitglied_IstInMitgliedernEnthalten() {
 
@@ -26,15 +35,15 @@ public class BibliothekTests {
     }
 
     [Fact]
-    public void Ausleihen_DreiBuecherAusgeliehen_ViertesWirdAbgelehnt() {
+    public void Ausleihen_DreiMedienAusgeliehen_ViertesWirdAbgelehnt() {
         var mitglied = _bibo.MitgliedHinzufuegen("Xunit", "TestUser");
         for(var i = 1; i <= 3; i++) {
             var buch = new Buch($"Buch{i}", $"Autor{i}");
-            _bibo.BuchHinzufuegen(buch);
+            _bibo.MediumHinzufuegen(buch);
             _bibo.Ausleihen(mitglied, buch, DateTime.Now);
         }
         var buch4 = new Buch("Buch4", "Autor4");
-        _bibo.BuchHinzufuegen(buch4);
+        _bibo.MediumHinzufuegen(buch4);
 
         var wurdeAusgeliehen = _bibo.Ausleihen(mitglied, buch4, DateTime.Now);
 
@@ -46,13 +55,45 @@ public class BibliothekTests {
         var mitglied = _bibo.MitgliedHinzufuegen("XUnit", "TestUser");
         for(var i = 1; i < 3; i++) {
             var buch = new Buch($"Buch{i}", $"Autor{i}");
-            _bibo.BuchHinzufuegen(buch);
+            _bibo.MediumHinzufuegen(buch);
             _bibo.Ausleihen(mitglied, buch, DateTime.Now);
         }
         var buch3 = new Buch("Buch3", "Buch3");
-        _bibo.BuchHinzufuegen(buch3);
+        _bibo.MediumHinzufuegen(buch3);
 
         var wurdeAusgeliehen = _bibo.Ausleihen(mitglied, buch3, DateTime.Now);
+        Assert.True(wurdeAusgeliehen);
+    }
+
+    [Fact]
+    public void Ausleihen_DreiVerschiedenenMedienAusgeliehen_ViertesWirdAbgelehnt() {
+        var mitglied = _bibo.MitgliedHinzufuegen("Xunit", "TestUser");
+        var buch1 = new Buch("Buch 1", "AutorA");
+        var buch2 = new Buch("Buch 2", "AutorB");
+        var dvd1 = new Dvd("DVD 1", Genre.Dokumentation);
+        var dvd2 = new Dvd("DVD 2", Genre.Lernmaterial);
+        _bibo.MediumHinzufuegen(buch1, buch2, dvd1, dvd2);
+        _bibo.Ausleihen(mitglied, buch1, DateTime.Now);
+        _bibo.Ausleihen(mitglied, buch2, DateTime.Now);
+        _bibo.Ausleihen(mitglied, dvd1, DateTime.Now);
+
+        var wurdeAusgeliehen = _bibo.Ausleihen(mitglied, dvd2, DateTime.Now);
+
+        Assert.False(wurdeAusgeliehen);
+      
+    }
+    [Fact]
+    public void Ausleihen_ZweiVerschiedeneMedienAusgeliehen_DrittesKlappt() {
+        var mitglied = _bibo.MitgliedHinzufuegen("Xunit", "TestUser");
+        var buch1 = new Buch("Buch 1", "AutorA");
+        var buch2 = new Buch("Buch 2", "AutorB");
+        var dvd1 = new Dvd("DVD 1", Genre.Dokumentation);
+        _bibo.MediumHinzufuegen(buch1, buch2, dvd1);
+        _bibo.Ausleihen(mitglied, buch1, DateTime.Now);
+        _bibo.Ausleihen(mitglied, buch2, DateTime.Now);
+
+        var wurdeAusgeliehen = _bibo.Ausleihen(mitglied, dvd1, DateTime.Now);
+
         Assert.True(wurdeAusgeliehen);
     }
 
@@ -70,9 +111,9 @@ public class BibliothekTests {
         var buch1 = new Buch("TitelA", "AutorA");
         var buch2 = new Buch("TitelAB", "AutorA");
         var buch3 = new Buch("TitelB", "AutorB");
-        _bibo.BuchHinzufuegen(buch1);
-        _bibo.BuchHinzufuegen(buch2);
-        _bibo.BuchHinzufuegen(buch3);
+        _bibo.MediumHinzufuegen(buch1);
+        _bibo.MediumHinzufuegen(buch2);
+        _bibo.MediumHinzufuegen(buch3);
 
         var autorenListe = _bibo.SucheNachAutor("AutorA");
 
@@ -83,7 +124,7 @@ public class BibliothekTests {
     [Fact]
     public void SucheNachAutor_Unbekannt_Liefert_LeereListe() {
         var buch = new Buch("TitelA", "TitelB");
-        _bibo.BuchHinzufuegen(buch);
+        _bibo.MediumHinzufuegen(buch);
 
         var autorenListe = _bibo.SucheNachAutor("Unknown");
 
@@ -92,19 +133,24 @@ public class BibliothekTests {
 
 
     [Fact]
-    public void SucheNachTitel_BekannterTitel_LiefertDasBuch() {
+    public void SucheNachTitel_BekannterTitel_LiefertDasMedium() {
         var buch = new Buch("TitelA", "AutorA");
-        _bibo.BuchHinzufuegen(buch);
+        var dvd = new Dvd("TitelDvd", Genre.Dokumentation);
+        _bibo.MediumHinzufuegen(buch);
+        _bibo.MediumHinzufuegen(dvd);
 
-        var gefunden = _bibo.SucheNachTitel("TitelA");
+        var gefundenBuch = _bibo.SucheNachTitel("TitelA");
+        var gefundenDvd = _bibo.SucheNachTitel("TitelDvd");
 
-        Assert.Same(buch, gefunden);
+        Assert.Same(buch, gefundenBuch);
+        Assert.Same(dvd, gefundenDvd);
+
     }
 
     [Fact]
     public void SucheNachTitel_UnbekannterTitel_LiefertNull() {
         var buch = new Buch("TitelA", "AutorA");
-        _bibo.BuchHinzufuegen(buch);
+        _bibo.MediumHinzufuegen(buch);
 
         var gefunden = _bibo.SucheNachTitel("FalscherTitel");
 

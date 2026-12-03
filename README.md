@@ -12,42 +12,50 @@ Die Commit-Historie zeigt den Weg: von der ersten Klasse bis zur fertigen Anwend
 
 Konsolen-App mit Menü:
 
-- Alle Bücher anzeigen
-- Anzahl verfügbarer Bücher anzeigen
+- Alle Medien anzeigen
+- Anzahl verfügbarer Medien anzeigen
+- 2 Arten von Medien sind verfügbar Bücher & DVD mit Genre und Titel
 - Bücher nach Autor suchen
-- Buch nach Titel suchen und ausleihen
-- Buch zurückgeben, mit Anzeige fälliger Gebühren
+- Medium nach Titel suchen und ausleihen
+- Medium zurückgeben, mit Anzeige fälliger Gebühren
 - Mitglieder mit automatischer Nummer
-- Maximales Ausleihlimit von 3 Büchern pro Mitglied
-- Ausgeliehene Bücher eines Mitglieds anzeigen
-- Leihfrist von 14 Tagen, danach 0,50 € Gebühr pro Tag
-- Liste aller überfälligen Bücher mit Ausleiher, Tagen und Gebühr
+- Maximales Ausleihlimit von 3 Medien pro Mitglied
+- Ausgeliehene Medien eines Mitglieds anzeigen
+- Leihfrist von 14 Tagen, danach 0,50 € Gebühr pro Tag für Bücher & 1,00€ pro Tag für Dvd´s
+- Liste aller überfälligen Medien mit Ausleiher, Tagen und Gebühr
+
+## Klassendiagramm
+![Klassendiagramm](docs/Klassendiagramm.png)
 
 ## Architektur-Entscheidungen
 
 **Logik und Anzeige sind getrennt.**
 Die Logik liegt im Namespace `Domain`. Alle Ein- und Ausgaben liegen im Namespace `Konsole`. Die Abhängigkeit zeigt nur in eine Richtung: Die `Konsole` benutzt die `Domain`, die `Domain` kennt die `Konsole` nicht. Dadurch kann die Logik später unverändert in ein Blazor-Frontend übernommen werden.
 
-**Kapselung der Bücherliste.**
-Die Bibliothek hält ihre Bücher in einem privaten Feld (`List<Buch>`) und gibt sie nach außen nur als `IReadOnlyList<Buch>` heraus. Bücher können so nur über die Methoden der Bibliothek hinzugefügt werden, nicht an ihr vorbei.
+**Kapselung der Medienliste.**
+Die Bibliothek hält ihre Medien in einem privaten Feld (`List<Medium>`) und gibt sie nach außen nur als `IReadOnlyList<Medium>` heraus. Medien können so nur über die Methoden der Bibliothek hinzugefügt werden, nicht an ihr vorbei.
 
 **Unveränderliche Eigenschaften.**
 Titel, Autor, Leihfrist und Gebühr pro Tag sind get-only Properties. Ausleiher und Ausleihdatum haben ein `private set` und ändern sich nur über `Ausleihen()` und `Zurueckgeben()`. `IstAusgeliehen` speichert nichts selbst, sondern wird aus dem Ausleiher berechnet.
 
 **Berechnen statt speichern.**
-Ob ein Buch überfällig ist und wie hoch die Gebühr ist, hängt vom Stichtag ab. Diese Werte werden deshalb bei jeder Abfrage neu berechnet und nie gespeichert, sonst würden sie veralten. Die gemeinsame Tagesrechnung steht in einer einzigen Hilfsmethode.
+Ob ein Medium überfällig ist und wie hoch die Gebühr ist, hängt vom Stichtag ab. Diese Werte werden deshalb bei jeder Abfrage neu berechnet und nie gespeichert, sonst würden sie veralten. Die gemeinsame Tagesrechnung steht in einer einzigen Hilfsmethode.
 
 **Das Datum kommt von außen.**
-`Buch` und `Bibliothek` rufen nie selbst `DateTime.Now` auf, sondern bekommen das Datum als Parameter. Nur das Menü in der `Konsole` bestimmt, was „heute“ ist. So lassen sich verspätete Rückgaben testen, ohne wirklich 14 Tage zu warten.
+`Medium` und `Bibliothek` rufen nie selbst `DateTime.Now` auf, sondern bekommen das Datum als Parameter. Nur das Menü in der `Konsole` bestimmt, was „heute“ ist. So lassen sich verspätete Rückgaben testen, ohne wirklich 14 Tage zu warten.
 
 **Rückgabewerte statt Exceptions für normale Fälle.**
-Ein bereits ausgeliehenes Buch, ein erreichtes Ausleihlimit oder eine Suche ohne Treffer sind keine Fehler, sondern normale Situationen. `Ausleihen()` gibt deshalb `true` oder `false` zurück, und Suchen liefern eine leere Liste oder `null`.
+Ein bereits ausgeliehenes Medium, ein erreichtes Ausleihlimit oder eine Suche ohne Treffer sind keine Fehler, sondern normale Situationen. `Ausleihen()` gibt deshalb `true` oder `false` zurück, und Suchen liefern eine leere Liste oder `null`.
 
 **Mitglieder nur über die Bibliothek anlegen.**
 Neue Mitglieder werden nur über `Bibliothek.MitgliedHinzufuegen()` angelegt, nie direkt mit `new Mitglied(...)`. So vergibt die Bibliothek die Mitgliedsnummer automatisch und eindeutig.
 
 **Single Source of Truth.**
-Nur das Buch weiß, wer es ausgeliehen hat (`Ausleiher`). Mitglieder haben keine eigene Bücherliste. Welche Bücher ein Mitglied hat, ermittelt die Bibliothek mit `BuecherVon()`. So kann die Information nie an zwei Stellen auseinanderlaufen.
+Nur das Medium weiß, wer es ausgeliehen hat (`Ausleiher`). Mitglieder haben keine eigene Medienliste. Welche Medien ein Mitglied hat, ermittelt die Bibliothek mit `MedienVon()`. So kann die Information nie an zwei Stellen auseinanderlaufen.
+
+**Basisklasse Medium.**
+`MaximalAusleihTage` sowie `VerspaetungGebuehrProTag` sind abstrakte Properties und werden pro Kindklasse selbst definiert. Methoden `Ausleihen` `Zurueckgeben` `IstUeberfaellig` `CalcGesamtGebuehr` `CalcOverDueDays` stammen ebenfalls aus der Basisklasse und gelten für alle Kindklassen.
+Dadurch rechnet CalcGesamtGebuehr() automatisch mit dem Wert der jeweiligen Medienart (Polymorphie). Eine neue Medienart braucht nur ihre eigenen Werte, die Logik erbt sie.
 
 ## Fahrplan
 
@@ -58,11 +66,12 @@ Nur das Buch weiß, wer es ausgeliehen hat (`Ausleiher`). Mitglieder haben keine
 - [x] Mitglieder und Ausleihlimits
 - [x] Gebühren bei verspäteter Rückgabe
 - [x] Unit-Tests
-- [ ] Vererbung und Interfaces (weitere Medienarten)
-- [ ] Exceptions für echte Fehlerfälle
-- [ ] CSV-Import mit Prüfung jeder Zeile
-- [ ] Blazor-Frontend
+- [x] Vererbung
+- [ ] Interfaces 
+- [ ] Exceptions für echte Fehlerfälle 
 - [ ] Datenbank mit EF Core
+- [ ] Blazor-Frontend
+- [ ] CSV-Import mit Prüfung jeder Zeile
 
 ## Starten
 
@@ -71,7 +80,7 @@ Voraussetzung: [.NET SDK](https://dotnet.microsoft.com/download)
 ```
 git clone https://github.com/PhilipsDojo/bibliothek-from-scratch.git
 cd bibliothek-from-scratch
-dotnet rungit a
+dotnet run
 ```
 
 ## Technik

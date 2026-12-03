@@ -1,5 +1,4 @@
 ﻿using BibliothekFromScratch.Domain;
-using System.ComponentModel.DataAnnotations;
 
 namespace BibliothekFromScratch.Tests.Domain;
 
@@ -11,7 +10,7 @@ public class BuchTests {
         _bibo = new Bibliothek();
         _buch = new Buch("Titel", "Autor");
         _mitglied = _bibo.MitgliedHinzufuegen("Xunit", "TestUser");
-        _bibo.BuchHinzufuegen(_buch);
+        _bibo.MediumHinzufuegen(_buch);
     }
 
 

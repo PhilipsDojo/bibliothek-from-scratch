@@ -3,21 +3,23 @@
 namespace BibliothekFromScratch.Konsole;
 
 public static class Konsolenausgabe {
-    private static void AusleihenUndMelden(Bibliothek bibo, Buch buch, Mitglied mitglied, DateTime datum) {
-        var wurdeAusgeliehen = bibo.Ausleihen(mitglied, buch, datum);
+    private static void AusleihenUndMelden(Bibliothek bibo, Medium medium, Mitglied mitglied, DateTime datum) {
+        var wurdeAusgeliehen = bibo.Ausleihen(mitglied, medium, datum);
+        var text = TextToShow(medium);
         if(wurdeAusgeliehen is true) {
-            Console.WriteLine($"Das Buch vom Autor: {buch.Autor} wurde ausgeliehen");
+            Console.WriteLine($"{text} wurde ausgeliehen");
         } else {
-            Console.WriteLine($"Das Buch vom Autor: {buch.Autor} konnte nicht ausgeliehen werden");
+            Console.WriteLine($"{text} konnte nicht ausgeliehen werden");
         }
     }
 
-    private static void ZurueckGebenUndMelden(Buch buch) {
-        var wurdeZurueckGegeben = buch.Zurueckgeben();
+    private static void ZurueckGebenUndMelden(Medium medium) {
+        var wurdeZurueckGegeben = medium.Zurueckgeben();
+        var text = TextToShow(medium);
         if(wurdeZurueckGegeben is true) {
-            Console.WriteLine($"Das Buch {buch.Titel} vom Autor: {buch.Autor} wurde zurückgegeben");
+            Console.WriteLine($"Das Medium {text} wurde zurückgegeben");
         } else {
-            Console.WriteLine($"Das Buch {buch.Titel} vom Autor: {buch.Autor} konnte nicht zurückgegeben werden");
+            Console.WriteLine($"Das Medium {text} konnte nicht zurückgegeben werden");
         }
     }
 
@@ -33,14 +35,14 @@ public static class Konsolenausgabe {
         }
     }
 
-    private static Buch? BuchSuche(Bibliothek bibo) {
+    private static Medium? MediumSuche(Bibliothek bibo) {
         Console.WriteLine("Bitte Titel eingeben oder mit Enter suche abbrechen");
         var titelEingabe = Console.ReadLine();
         if(string.IsNullOrWhiteSpace(titelEingabe)) {
             return null;
         } else {
-            var buch = bibo.SucheNachTitel(titelEingabe);
-            return buch;
+            var medium = bibo.SucheNachTitel(titelEingabe);
+            return medium;
         }
     }
 
@@ -64,25 +66,25 @@ public static class Konsolenausgabe {
         string? eingabe = "a";
         while(eingabe != "q") {
             Console.WriteLine("q eingeben um Programm zu beenden");
-            Console.WriteLine("1 eingeben um alle Bücher anzuzeigen ");
-            Console.WriteLine("2 eingeben um Anzahl der Verfügbaren Bücher anzuzeigen");
+            Console.WriteLine("1 eingeben um alle Medien anzuzeigen ");
+            Console.WriteLine("2 eingeben um Anzahl der Verfügbaren Medien anzuzeigen");
             Console.WriteLine("3 eingeben um Nach Autor zu suchen");
             Console.WriteLine("4 eingeben um nach Titel zu suchen und Auszuleihen");
-            Console.WriteLine("5 eingeben um Buch zurückzugeben");
-            Console.WriteLine("6 eingeben um Ihre ausgeliehenen Bücher einzusehen");
-            Console.WriteLine("7 eingeben um Liste aller Überfälligen Bücher anzuzeigen");
+            Console.WriteLine("5 eingeben um Medium zurückzugeben");
+            Console.WriteLine("6 eingeben um Ihre ausgeliehenen Medien einzusehen");
+            Console.WriteLine("7 eingeben um Liste aller Überfälligen Medien anzuzeigen");
             eingabe = Console.ReadLine();
 
             if(eingabe == "1") {
-                AlleBuecherAnzeigen(bibo);
+                AlleMedienAnzeigen(bibo);
             } else if(eingabe == "2") {
                 VerfuegbareAnzahlAnzeigen(bibo);
             } else if(eingabe == "3") {
                 NachAutorSuchen(bibo);
             } else if(eingabe == "4") {
-                BuchAusleihen(bibo, DateTime.Now);
+                MediumAusleihen(bibo, DateTime.Now);
             } else if(eingabe == "5") {
-                BuchZurueckgeben(bibo, DateTime.Now);
+                MediumZurueckgeben(bibo, DateTime.Now);
             } else if(eingabe == "6") {
                 MitgliederAusgeliehenZeigen(bibo);
             } else if(eingabe == "7") {
@@ -97,14 +99,15 @@ public static class Konsolenausgabe {
     }
 
     // === User Menü Auswahl 1 ===
-    private static void AlleBuecherAnzeigen(Bibliothek bibo) {
-        foreach(var buch in bibo.Buecher) {
-            Console.WriteLine($"Titel: {buch.Titel} vom Autor : {buch.Autor}");
+    private static void AlleMedienAnzeigen(Bibliothek bibo) {
+        foreach(var medium in bibo.Medien) {
+            var text = TextToShow(medium);
+            Console.WriteLine(text);
         }
     }
     // === User Menü Auswahl 2 ===
     private static void VerfuegbareAnzahlAnzeigen(Bibliothek bibo) {
-        Console.WriteLine($" Die Anzahl der verfügbaren bücher: {bibo.AnzahlVerfuegbar().ToString()}");
+        Console.WriteLine($" Die Anzahl der verfügbaren Medien: {bibo.AnzahlVerfuegbar().ToString()}");
     }
     // === User Menü Auswahl 3 ===
     private static void NachAutorSuchen(Bibliothek bibo) {
@@ -117,55 +120,57 @@ public static class Konsolenausgabe {
         }
     }
     // === User Menü Auswahl 4 ===
-    private static void BuchAusleihen(Bibliothek bibo, DateTime datum) {
-        var buch = BuchSuche(bibo);
-        if(buch is null) {
-            Console.WriteLine("Kein Buch gefunden oder Suche abgebrochen");
+    private static void MediumAusleihen(Bibliothek bibo, DateTime datum) {
+        var medium = MediumSuche(bibo);
+        if(medium is null) {
+            Console.WriteLine("Kein Medium gefunden oder Suche abgebrochen");
             return;
         }
-        Console.WriteLine($"Gefunden: {buch.Titel} von {buch.Autor}");
+        var text = TextToShow(medium);
+        Console.WriteLine($"Gefunden: {text}");
         var mitglied = MitgliederSuche(bibo);
         if(mitglied is null) {
             Console.WriteLine("Kein Mitglied gefunden oder Suche abgebrochen");
             return;
         }
         Console.WriteLine($"Herzlich willkommen {mitglied.Vorname} {mitglied.Nachname}");
-        Console.WriteLine("1 Eingeben um Buch auszuleihen || 2 Eingeben oder Enter drücken um Vorgang abzubrechen");
+        Console.WriteLine("1 Eingeben um Medium auszuleihen || 2 Eingeben oder Enter drücken um Vorgang abzubrechen");
         var userEingabe = Console.ReadLine();
         if(userEingabe == "1") {
-            AusleihenUndMelden(bibo, buch, mitglied, datum);
+            AusleihenUndMelden(bibo, medium, mitglied, datum);
         } else {
             Console.WriteLine("Vorgang abgebrochen");
         }
     }
     // === User Menü Auswahl 5 ===
-    private static void BuchZurueckgeben(Bibliothek bibo, DateTime datum) {
+    private static void MediumZurueckgeben(Bibliothek bibo, DateTime datum) {
         var ausgeliehen = bibo.SucheNachAusgeliehen();
-
+       
         if(ausgeliehen.Count == 0) {
-            Console.WriteLine("Keine ausgeliehenen Bücher gefunden");
+            Console.WriteLine("Keine ausgeliehenen Medien gefunden");
         } else {
             Console.WriteLine($"Folgende Titel wurden ausgeliehen");
             foreach(var x in ausgeliehen) {
+                var text = TextToShow(x);
                 if(x.IstUeberfaellig(datum)) {
-                    Console.WriteLine($"{x.Titel} vom Autor {x.Autor} --- Buch ist Überfällig");
+                    Console.WriteLine($"{text} --- Medium ist Überfällig");
                     Console.WriteLine($"Gebühren für verspätete Rückgabe: {x.CalcGesamtGebuehr(datum):C}");
                 } else {
-                    Console.WriteLine($"{x.Titel} vom Autor {x.Autor} --- Buch ist nicht Überfällig");
+                    Console.WriteLine($"{text} --- Medium ist nicht Überfällig");
 
                 }
 
             }
-            Console.WriteLine("Titel eingeben um Buch zurückzugeben || 2 Eingeben oder Enter drücken um Vorgang abzubrechen");
+            Console.WriteLine("Titel eingeben um Medium zurückzugeben || 2 Eingeben oder Enter drücken um Vorgang abzubrechen");
             var eingabeTitel = Console.ReadLine();
             if(eingabeTitel == "2" || string.IsNullOrWhiteSpace(eingabeTitel)) {
                 Console.WriteLine("Vorgang abgebrochen");
             } else {
-                var buch = bibo.SucheNachTitel(eingabeTitel);
-                if(buch is null) {
+                var medium = bibo.SucheNachTitel(eingabeTitel);
+                if(medium is null) {
                     Console.WriteLine("Titel nicht gefunden");
                 } else {
-                    ZurueckGebenUndMelden(buch);
+                    ZurueckGebenUndMelden(medium);
                 }
             }
 
@@ -178,12 +183,13 @@ public static class Konsolenausgabe {
         if(mitglied is null) {
             Console.WriteLine("Mitgliedsnummer nicht gefunden");
         } else {
-            var buecherliste = bibo.BuecherVon(mitglied);
-            if(buecherliste.Count == 0) {
-                Console.WriteLine("keine ausgeliehenen Bücher gefunden");
+            var medienliste = bibo.MedienVon(mitglied);
+            if(medienliste.Count == 0) {
+                Console.WriteLine("keine ausgeliehenen Medien gefunden");
             } else {
-                foreach(var buch in buecherliste) {
-                    Console.WriteLine($"{buch.Titel} vom Autor {buch.Autor}");
+                foreach(var medium in medienliste) {
+                    var text = TextToShow(medium);
+                    Console.WriteLine($"{text}");
                 }
             }
         }
@@ -193,17 +199,25 @@ public static class Konsolenausgabe {
     private static void ZeigeAlleUeberfaelligen(Bibliothek bibo, DateTime datum) {
         var liste = bibo.AlleUeberfaelligen(datum);
         if(liste.Count <= 0) {
-            Console.WriteLine("Keine Überfälligen Bücher gefunden");
+            Console.WriteLine("Keine Überfälligen Medien gefunden");
         } else { 
-        foreach(var buch in liste) {
-            var dueDays = buch.CalcOverDueDays(datum);
-                var user = buch.Ausleiher;
+        foreach(var medium in liste) {
+            var dueDays = medium.CalcOverDueDays(datum);
+                var user = medium.Ausleiher;
                 if(user is null) {
                     continue;
                 } 
-            Console.WriteLine($"{buch.Titel} ist {dueDays} Tage Überfällig. Ausgliehen von {user.Vorname} {user.Nachname} aufgelaufene Gebühren: {buch.CalcGesamtGebuehr(datum):C}.");
+            Console.WriteLine($"{medium.Titel} ist {dueDays} Tage Überfällig. Ausgliehen von {user.Vorname} {user.Nachname} aufgelaufene Gebühren: {medium.CalcGesamtGebuehr(datum):C}.");
         }
         }
+    }
+
+    private static string TextToShow(Medium medium) {
+        return medium switch {
+            Buch buch => ($"Titel: {buch.Titel} vom Autor : {buch.Autor}"),
+            Dvd dvd => ($"Titel: {dvd.Titel} Genre: {dvd.Genre}"),
+            _=> medium.Titel
+        };
     }
 }
 
