@@ -215,6 +215,7 @@ public static class Konsolenausgabe {
     private static string TextToShow(Medium medium) {
         return medium switch {
             Buch buch => ($"Titel: {buch.Titel} vom Autor : {buch.Autor}"),
+            Dvd dvd => ($"Titel: {dvd.Titel} Genre: {dvd.Genre}"),
             _=> medium.Titel
         };
     }

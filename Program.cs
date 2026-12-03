@@ -8,15 +8,17 @@ internal class Program {
 
         var bibo = new Bibliothek();
 
-        var buch1 = new Buch("TitelA", "AutorA");
-        var buch2 = new Buch("TitelB", "AutorB");
-        var buch3 = new Buch("TitelC", "AutorC");
-        var buch4 = new Buch("NeuerTitel", "AutorA");
+        var buch1 = new Buch("Buch 1", "AutorA");
+        var buch2 = new Buch("Buch 2", "AutorB");
+        var buch3 = new Buch("Buch 3", "AutorC");
+        var buch4 = new Buch("Buch 4", "AutorA");
 
-        bibo.MediumHinzufuegen(buch1);
-        bibo.MediumHinzufuegen(buch2);
-        bibo.MediumHinzufuegen(buch3);
-        bibo.MediumHinzufuegen(buch4);
+        var dvd1 = new Dvd("DVD 1", Genre.Spielfilm);
+        var dvd2 = new Dvd("DVD 2", Genre.Serie);
+        var dvd3 = new Dvd("DVD 3", Genre.Lernmaterial);
+        var dvd4 = new Dvd("DVD 4", Genre.Dokumentation);
+
+        bibo.MediumHinzufuegen(buch1, buch2, buch3, buch4, dvd1, dvd2, dvd3, dvd4);
 
         var mitglied1 = bibo.MitgliedHinzufuegen("philip", "schacht");
         var mitglied2 = bibo.MitgliedHinzufuegen("Levi", "Finn");

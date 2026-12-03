@@ -12,8 +12,10 @@ public class Bibliothek {
 
 
 
-    public void MediumHinzufuegen(Medium medium) {
+    public void MediumHinzufuegen(params Medium[] medien) {
+        foreach(var medium in medien) { 
         _medienliste.Add(medium);
+        }
     }
 
     public Mitglied MitgliedHinzufuegen(string vorname, string nachname) {
