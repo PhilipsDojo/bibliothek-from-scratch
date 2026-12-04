@@ -175,4 +175,19 @@ public class BibliothekTests {
         Assert.Null(gefunden);
     }
 
+    [Fact]
+    public void MitgliedHinzufuegen_UngueltigerVorname_WirftArgumentException() {
+
+        Action action = () => _bibo.MitgliedHinzufuegen(" ", "Nachname");
+
+        Assert.Throws<ArgumentException>(action);
+    }
+    [Fact]
+    public void MitgliedHinzufuegen_UngueltigerNachname_WirftArgumentException() {
+
+        Action action = () => _bibo.MitgliedHinzufuegen("Vorname", " ");
+
+        Assert.Throws<ArgumentException>(action);
+    }
+
 }
