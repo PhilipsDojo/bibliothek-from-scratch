@@ -175,4 +175,54 @@ public class BibliothekTests {
         Assert.Null(gefunden);
     }
 
+    [Fact]
+    public void MitgliedHinzufuegen_UngueltigerVorname_WirftArgumentException() {
+
+        Action action = () => _bibo.MitgliedHinzufuegen(" ", "Nachname");
+
+        Assert.Throws<ArgumentException>(action);
+    }
+    [Fact]
+    public void MitgliedHinzufuegen_UngueltigerNachname_WirftArgumentException() {
+
+        Action action = () => _bibo.MitgliedHinzufuegen("Vorname", " ");
+
+        Assert.Throws<ArgumentException>(action);
+    }
+
+    [Fact]
+    public void Ausleihen_MitNullMedium_WirftArgumentNullException() {
+        var mitglied = _bibo.MitgliedHinzufuegen("Xunit", "Testuser");
+        Action action = () => _bibo.Ausleihen(mitglied, null!, DateTime.Now);
+
+        Assert.Throws<ArgumentNullException>(action);
+        Assert.Empty(_bibo.Medien);
+
+    }
+    [Fact]
+    public void MedienVon_MitNullMitglied_WirftArgumentNullException() {
+     
+        Action action = () => _bibo.MedienVon(null!);
+
+        Assert.Throws<ArgumentNullException>(action);
+        Assert.Empty(_bibo.Medien);
+    }
+    [Fact]
+    public void MediumHinzufuegen_MitNullArray_WirftArgumentNullException() {
+        
+        Action actionNull = () => _bibo.MediumHinzufuegen(null!);
+        
+
+        Assert.Throws<ArgumentNullException>(actionNull);
+       
+        Assert.Empty(_bibo.Medien);
+    }
+    [Fact]
+    public void MediumHinzufuegen_MitNullImArray_WirftArgumentException() {
+        var dvd = new Dvd("DVD Titel", Genre.Dokumentation);
+        Action action = () => _bibo.MediumHinzufuegen(dvd, null!);
+        Assert.Throws<ArgumentException>(action);
+        Assert.Empty(_bibo.Medien);
+    }
+
 }

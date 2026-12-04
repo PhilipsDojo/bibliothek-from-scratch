@@ -8,10 +8,12 @@ public class Buch : Medium {
 
 
     public Buch(string titel, string autor) : base(titel) {
+        if(string.IsNullOrWhiteSpace(autor)) {
+            throw new ArgumentException("Autor darf nicht leer sein");
+        }
         this.Autor = autor;
 
     }
-
 
 }
 

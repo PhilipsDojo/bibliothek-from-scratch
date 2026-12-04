@@ -100,4 +100,11 @@ public class BuchTests {
         Assert.Null(_buch.Ausleiher);
         Assert.Null(_buch.AusleihDatum);
     }
+
+    [Fact]
+    public void Konstruktor_UngueltigerAutor_WirftArgumentException() {
+
+        Action action = () =>  new Buch("BuchTitel", " ");
+        Assert.Throws<ArgumentException>(action);
+    }
 }

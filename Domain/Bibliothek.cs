@@ -13,6 +13,12 @@ public class Bibliothek {
 
 
     public void MediumHinzufuegen(params Medium[] medien) {
+        if(medien is null) {
+            throw new ArgumentNullException(nameof(medien));
+        }
+        if(medien.Contains(null!)) {
+            throw new ArgumentException("Die Liste enthält einen leeren Eintrag");
+        }
         foreach(var medium in medien) { 
         _medienliste.Add(medium);
         }
@@ -77,6 +83,9 @@ public class Bibliothek {
     }
 
     public IReadOnlyList<Medium> MedienVon(Mitglied mitglied) {
+        if(mitglied is null) {
+            throw new ArgumentNullException(nameof(mitglied));
+        }
         List<Medium> hatAusgeliehen = new List<Medium>();
         foreach(var medium in _medienliste) {
             if(medium.Ausleiher == mitglied) {
@@ -87,6 +96,9 @@ public class Bibliothek {
     }
 
     public bool Ausleihen(Mitglied mitglied, Medium medium, DateTime ausleihDatum) {
+        if(medium is null) {
+            throw new ArgumentNullException(nameof(medium));
+        }
         if(MedienVon(mitglied).Count < MaxMedienProMitglied) {
             var result = medium.Ausleihen(mitglied, ausleihDatum);
             return result;
