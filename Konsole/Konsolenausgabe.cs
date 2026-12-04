@@ -65,39 +65,43 @@ public static class Konsolenausgabe {
         Console.WriteLine(" === Herzlich Willkommen ===");
         string? eingabe = "a";
         while(eingabe != "q") {
-            Console.WriteLine("q eingeben um Programm zu beenden");
-            Console.WriteLine("1 eingeben um alle Medien anzuzeigen ");
-            Console.WriteLine("2 eingeben um Anzahl der Verfügbaren Medien anzuzeigen");
-            Console.WriteLine("3 eingeben um Nach Autor zu suchen");
-            Console.WriteLine("4 eingeben um nach Titel zu suchen und Auszuleihen");
-            Console.WriteLine("5 eingeben um Medium zurückzugeben");
-            Console.WriteLine("6 eingeben um Ihre ausgeliehenen Medien einzusehen");
-            Console.WriteLine("7 eingeben um Liste aller Überfälligen Medien anzuzeigen");
-            eingabe = Console.ReadLine();
+            try {
+                Console.WriteLine("q eingeben um Programm zu beenden");
+                Console.WriteLine("1 eingeben um alle Medien anzuzeigen ");
+                Console.WriteLine("2 eingeben um Anzahl der Verfügbaren Medien anzuzeigen");
+                Console.WriteLine("3 eingeben um Nach Autor zu suchen");
+                Console.WriteLine("4 eingeben um nach Titel zu suchen und Auszuleihen");
+                Console.WriteLine("5 eingeben um Medium zurückzugeben");
+                Console.WriteLine("6 eingeben um Ihre ausgeliehenen Medien einzusehen");
+                Console.WriteLine("7 eingeben um Liste aller Überfälligen Medien anzuzeigen");
+                eingabe = Console.ReadLine();
 
-            if(eingabe == "1") {
-                AlleMedienAnzeigen(bibo);
-            } else if(eingabe == "2") {
-                VerfuegbareAnzahlAnzeigen(bibo);
-            } else if(eingabe == "3") {
-                NachAutorSuchen(bibo);
-            } else if(eingabe == "4") {
-                MediumAusleihen(bibo, DateTime.Now);
-            } else if(eingabe == "5") {
-                MediumZurueckgeben(bibo, DateTime.Now);
-            } else if(eingabe == "6") {
-                MitgliederAusgeliehenZeigen(bibo);
-            } else if(eingabe == "7") {
-                ZeigeAlleUeberfaelligen(bibo,DateTime.Now);
-            } else if(eingabe == "q") {
-                Console.WriteLine("Auf Wiedersehen!");
-                Console.ReadKey();
-            } else {
-                Console.WriteLine("Eingabe Ungültig");
+                if(eingabe == "1") {
+                    AlleMedienAnzeigen(bibo);
+                } else if(eingabe == "2") {
+                    VerfuegbareAnzahlAnzeigen(bibo);
+                } else if(eingabe == "3") {
+                    NachAutorSuchen(bibo);
+                } else if(eingabe == "4") {
+                    MediumAusleihen(bibo, DateTime.Now);
+                } else if(eingabe == "5") {
+                    MediumZurueckgeben(bibo, DateTime.Now);
+                } else if(eingabe == "6") {
+                    MitgliederAusgeliehenZeigen(bibo);
+                } else if(eingabe == "7") {
+                    ZeigeAlleUeberfaelligen(bibo, DateTime.Now);
+                } else if(eingabe == "q") {
+                    Console.WriteLine("Auf Wiedersehen!");
+                    Console.ReadKey();
+                } else {
+                    Console.WriteLine("Eingabe Ungültig");
+                }
+
+            } catch(Exception ex) {
+                Console.WriteLine($"Ein unerwarteter Fehler ist aufgetreten: {ex.Message}");
             }
         }
     }
-
     // === User Menü Auswahl 1 ===
     private static void AlleMedienAnzeigen(Bibliothek bibo) {
         foreach(var medium in bibo.Medien) {
