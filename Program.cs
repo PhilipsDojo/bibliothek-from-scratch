@@ -1,12 +1,13 @@
 ﻿using BibliothekFromScratch.Konsole;
 using BibliothekFromScratch.Domain;
+using BibliothekFromScratch.Speicher;
 
 namespace BibliothekFromScratch;
 
 internal class Program {
     static void Main(string[] args) {
 
-        var bibo = new Bibliothek();
+        var bibo = new Bibliothek(new InMemoryMediumSpeicher());
 
         var buch1 = new Buch("Buch 1", "AutorA");
         var buch2 = new Buch("Buch 2", "AutorB");

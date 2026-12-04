@@ -1,4 +1,5 @@
 ﻿using BibliothekFromScratch.Domain;
+using BibliothekFromScratch.Speicher;
 
 namespace BibliothekFromScratch.Tests.Domain;
 
@@ -8,7 +9,7 @@ public class DvdTests {
     private readonly Mitglied _mitglied;
 
     public DvdTests() {
-        _bibo = new Bibliothek();
+        _bibo = new Bibliothek(new InMemoryMediumSpeicher());
         _dvd = new Dvd("Dvd-Titel", Genre.Dokumentation);
         _mitglied = _bibo.MitgliedHinzufuegen("Xunit", "Testuser");
         _bibo.MediumHinzufuegen(_dvd);

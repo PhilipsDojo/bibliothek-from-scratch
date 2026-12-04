@@ -9,8 +9,14 @@ public class Bibliothek {
     public int MaxMedienProMitglied { get; } = 3;
     public IReadOnlyList<Mitglied> Mitglieder { get { return _mitgliederliste; } }
     public IReadOnlyList<Medium> Medien { get { return _medienliste; } }
+    private readonly IMediumSpeicher _mediumSpeicher;
 
-
+    public Bibliothek(IMediumSpeicher mediumSpeicher) {
+        if(mediumSpeicher is null) {
+            throw new ArgumentNullException(nameof(mediumSpeicher));
+        }
+        _mediumSpeicher = mediumSpeicher;
+    }
 
     public void MediumHinzufuegen(params Medium[] medien) {
         if(medien is null) {
