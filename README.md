@@ -57,6 +57,12 @@ Nur das Medium weiß, wer es ausgeliehen hat (`Ausleiher`). Mitglieder haben kei
 `MaximalAusleihTage` sowie `VerspaetungGebuehrProTag` sind abstrakte Properties und werden pro Kindklasse selbst definiert. Methoden `Ausleihen` `Zurueckgeben` `IstUeberfaellig` `CalcGesamtGebuehr` `CalcOverDueDays` stammen ebenfalls aus der Basisklasse und gelten für alle Kindklassen.
 Dadurch rechnet CalcGesamtGebuehr() automatisch mit dem Wert der jeweiligen Medienart (Polymorphie). Eine neue Medienart braucht nur ihre eigenen Werte, die Logik erbt sie.
 
+**Validierung mit Exceptions für echte Fehler.**
+Ungültige Eingaben wie ein leerer Titel, ein ungültiges Genre oder `null` statt eines Mitglieds sind keine normalen Situationen, sondern Programmierfehler. 
+Konstruktoren und Methoden prüfen ihre Parameter deshalb gleich zu Beginn und werfen eine Exception (**Fail Fast**): lieber laut scheitern als leise ein falsches Ergebnis liefern. 
+Die `Konsole` prüft Benutzereingaben vorher selbst und fängt unerwartete Fehler zentral im Menü ab, damit das Programm weiterläuft.
+
+
 ## Fahrplan
 
 - [x] Klasse `Buch`, Liste und Schleifen
@@ -68,7 +74,7 @@ Dadurch rechnet CalcGesamtGebuehr() automatisch mit dem Wert der jeweiligen Medi
 - [x] Unit-Tests
 - [x] Vererbung
 - [ ] Interfaces 
-- [ ] Exceptions für echte Fehlerfälle 
+- [x] Exceptions für echte Fehlerfälle 
 - [ ] Datenbank mit EF Core
 - [ ] Blazor-Frontend
 - [ ] CSV-Import mit Prüfung jeder Zeile
