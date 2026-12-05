@@ -3,20 +3,24 @@
 namespace BibliothekFromScratch.Domain;
 
 public class Bibliothek {
-    private List<Mitglied> _mitgliederliste = new List<Mitglied>();
     private int _naechsteMitgliedsNummer = 101;
     public int MaxMedienProMitglied { get; } = 3;
-    public IReadOnlyList<Mitglied> Mitglieder { get { return _mitgliederliste; } }
+    public IReadOnlyList<Mitglied> Mitglieder { get { return _mitgliederSpeicher.GetAllMitglieder(); } }
     public IReadOnlyList<Medium> Medien { get { return _mediumSpeicher.GetAllMedien(); } }
     private readonly IMediumSpeicher _mediumSpeicher;
+    private readonly IMitgliederSpeicher _mitgliederSpeicher;
 
 
 
-    public Bibliothek(IMediumSpeicher mediumSpeicher) {
+    public Bibliothek(IMediumSpeicher mediumSpeicher, IMitgliederSpeicher mitgliederSpeicher) {
         if(mediumSpeicher is null) {
             throw new ArgumentNullException(nameof(mediumSpeicher));
         }
+        if(mitgliederSpeicher is null) {
+            throw new ArgumentNullException(nameof(mitgliederSpeicher));
+        }
         _mediumSpeicher = mediumSpeicher;  
+        _mitgliederSpeicher = mitgliederSpeicher;
     }
 
 
@@ -36,7 +40,8 @@ public class Bibliothek {
     public Mitglied MitgliedHinzufuegen(string vorname, string nachname) {
         var mitglied = new Mitglied(_naechsteMitgliedsNummer, vorname, nachname);
         _naechsteMitgliedsNummer += 1;
-        _mitgliederliste.Add(mitglied);
+        _mitgliederSpeicher.AddMitglied(mitglied);
+ 
         return mitglied;
     }
 
@@ -65,12 +70,7 @@ public class Bibliothek {
     }
 
     public Mitglied? SucheNachMitglied(int mitgliedsNummer) {
-        foreach(var mitglied in _mitgliederliste) {
-            if(mitglied.MitgliedsNummer == mitgliedsNummer) {
-                return mitglied;
-            }
-        }
-        return null;
+        return _mitgliederSpeicher.GetMitglied(mitgliedsNummer);
     }
     public Medium? SucheNachTitel(string titel) {
         var medienListe = _mediumSpeicher.GetAllMedien();

@@ -7,7 +7,7 @@ public class BibliothekTests {
     private readonly Bibliothek _bibo;
 
     public BibliothekTests() {
-        _bibo = new Bibliothek( new InMemoryMediumSpeicher());
+        _bibo = new Bibliothek( new InMemoryMediumSpeicher(), new InMemoryMitgliederSpeicher());
     }
 
     [Fact]
