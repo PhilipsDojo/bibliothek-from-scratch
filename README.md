@@ -62,6 +62,11 @@ Ungültige Eingaben wie ein leerer Titel, ein ungültiges Genre oder `null` stat
 Konstruktoren und Methoden prüfen ihre Parameter deshalb gleich zu Beginn und werfen eine Exception (**Fail Fast**): lieber laut scheitern als leise ein falsches Ergebnis liefern. 
 Die `Konsole` prüft Benutzereingaben vorher selbst und fängt unerwartete Fehler zentral im Menü ab, damit das Programm weiterläuft.
 
+**Speicher über Interfaces.**
+Die `Bibliothek` speichert Medien und Mitglieder nicht selbst. Sie bekommt zwei Speicher über den Konstruktor (**Constructor Injection**) und kennt davon nur die Verträge `IMediumSpeicher` und `IMitgliederSpeicher`.
+Die Regeln, also Prüfungen, Ausleihlimit, Nummernvergabe und Suchen, bleiben in der Bibliothek. 
+Der Speicher legt nur ab und gibt heraus. Welche Umsetzung benutzt wird, entscheidet allein `Program.cs`. Aktuell speichern `InMemoryMediumSpeicher` und `InMemoryMitgliederSpeicher` im Arbeitsspeicher. 
+Für die Datenbank kommt später eine weitere Umsetzung dazu, ohne dass sich die Bibliothek oder die Tests ändern.
 
 ## Fahrplan
 
@@ -73,7 +78,7 @@ Die `Konsole` prüft Benutzereingaben vorher selbst und fängt unerwartete Fehle
 - [x] Gebühren bei verspäteter Rückgabe
 - [x] Unit-Tests
 - [x] Vererbung
-- [ ] Interfaces 
+- [x] Interfaces 
 - [x] Exceptions für echte Fehlerfälle 
 - [ ] Datenbank mit EF Core
 - [ ] Blazor-Frontend

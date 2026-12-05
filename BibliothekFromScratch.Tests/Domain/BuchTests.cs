@@ -8,7 +8,7 @@ public class BuchTests {
     private readonly Buch _buch;
     private readonly Mitglied _mitglied;
     public BuchTests(){
-        _bibo = new Bibliothek( new InMemoryMediumSpeicher());
+        _bibo = new Bibliothek( new InMemoryMediumSpeicher(), new InMemoryMitgliederSpeicher());
         _buch = new Buch("Titel", "Autor");
         _mitglied = _bibo.MitgliedHinzufuegen("Xunit", "TestUser");
         _bibo.MediumHinzufuegen(_buch);

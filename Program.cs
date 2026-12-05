@@ -7,7 +7,7 @@ namespace BibliothekFromScratch;
 internal class Program {
     static void Main(string[] args) {
 
-        var bibo = new Bibliothek(new InMemoryMediumSpeicher());
+        var bibo = new Bibliothek(new InMemoryMediumSpeicher(), new InMemoryMitgliederSpeicher());
 
         var buch1 = new Buch("Buch 1", "AutorA");
         var buch2 = new Buch("Buch 2", "AutorB");
