@@ -1,4 +1,5 @@
 ﻿using BibliothekFromScratch.Domain;
+using BibliothekFromScratch.Speicher;
 
 namespace BibliothekFromScratch.Tests.Domain;
 
@@ -6,7 +7,7 @@ public class BibliothekTests {
     private readonly Bibliothek _bibo;
 
     public BibliothekTests() {
-        _bibo = new Bibliothek();
+        _bibo = new Bibliothek( new InMemoryMediumSpeicher());
     }
 
     [Fact]

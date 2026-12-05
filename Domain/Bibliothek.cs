@@ -3,12 +3,21 @@
 namespace BibliothekFromScratch.Domain;
 
 public class Bibliothek {
-    private List<Medium> _medienliste = new List<Medium>();
     private List<Mitglied> _mitgliederliste = new List<Mitglied>();
     private int _naechsteMitgliedsNummer = 101;
     public int MaxMedienProMitglied { get; } = 3;
     public IReadOnlyList<Mitglied> Mitglieder { get { return _mitgliederliste; } }
-    public IReadOnlyList<Medium> Medien { get { return _medienliste; } }
+    public IReadOnlyList<Medium> Medien { get { return _mediumSpeicher.GetAllMedien(); } }
+    private readonly IMediumSpeicher _mediumSpeicher;
+
+
+
+    public Bibliothek(IMediumSpeicher mediumSpeicher) {
+        if(mediumSpeicher is null) {
+            throw new ArgumentNullException(nameof(mediumSpeicher));
+        }
+        _mediumSpeicher = mediumSpeicher;  
+    }
 
 
 
@@ -19,8 +28,8 @@ public class Bibliothek {
         if(medien.Contains(null!)) {
             throw new ArgumentException("Die Liste enthält einen leeren Eintrag");
         }
-        foreach(var medium in medien) { 
-        _medienliste.Add(medium);
+        foreach(var medium in medien) {
+            _mediumSpeicher.AddMedium(medium);
         }
     }
 
@@ -34,8 +43,9 @@ public class Bibliothek {
 
     public int AnzahlVerfuegbar() {
         int zaehler = 0;
-        for(int i = 0; i < _medienliste.Count; i++) {
-            if(!_medienliste[i].IstAusgeliehen) {
+        var medienListe = _mediumSpeicher.GetAllMedien();
+        for(int i = 0; i < medienListe.Count; i++) {
+            if(!medienListe[i].IstAusgeliehen) {
                 zaehler++;
             }
         }
@@ -45,8 +55,8 @@ public class Bibliothek {
     public IReadOnlyList<Buch> SucheNachAutor(string autor) {
 
         List<Buch> treffer = new List<Buch>();
-
-        foreach(var medium in _medienliste) {
+        var medienListe = _mediumSpeicher.GetAllMedien();
+        foreach(var medium in medienListe) {
             if(medium is Buch buch && buch.Autor == autor) {
                 treffer.Add(buch);
             }
@@ -63,8 +73,8 @@ public class Bibliothek {
         return null;
     }
     public Medium? SucheNachTitel(string titel) {
-
-        foreach(var medium in _medienliste) {
+        var medienListe = _mediumSpeicher.GetAllMedien();
+        foreach(var medium in medienListe) {
             if(medium.Titel == titel) {
                 return medium;
             }
@@ -74,7 +84,8 @@ public class Bibliothek {
 
     public IReadOnlyList<Medium> SucheNachAusgeliehen() {
         List<Medium> trefferList = new List<Medium>();
-        foreach(var medium in _medienliste) {
+        var medienListe = _mediumSpeicher.GetAllMedien();
+        foreach(var medium in medienListe) {
             if(medium.IstAusgeliehen == true) {
                 trefferList.Add(medium);
             }
@@ -87,7 +98,8 @@ public class Bibliothek {
             throw new ArgumentNullException(nameof(mitglied));
         }
         List<Medium> hatAusgeliehen = new List<Medium>();
-        foreach(var medium in _medienliste) {
+        var medienListe = _mediumSpeicher.GetAllMedien();
+        foreach(var medium in medienListe) {
             if(medium.Ausleiher == mitglied) {
                 hatAusgeliehen.Add(medium);
             }
@@ -109,7 +121,8 @@ public class Bibliothek {
 
     public IReadOnlyList<Medium> AlleUeberfaelligen(DateTime dateToCheck) {
         var alleUeberfaelligen = new List<Medium>();
-       foreach(var medium in _medienliste) {
+        var medienListe = _mediumSpeicher.GetAllMedien();
+       foreach(var medium in medienListe) {
            if(medium.IstUeberfaellig(dateToCheck)) {
                 alleUeberfaelligen.Add(medium);
             }
