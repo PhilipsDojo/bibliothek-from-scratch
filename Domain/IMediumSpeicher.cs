@@ -1,7 +1,7 @@
 ﻿namespace BibliothekFromScratch.Domain;
 
 public interface IMediumSpeicher {
-    void MediumHinzufuegen(Medium medium);
+    void AddMedium(Medium medium);
 
-    IReadOnlyList<Medium> GetAllMedium();
+    IReadOnlyList<Medium> GetAllMedien();
 }
